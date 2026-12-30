@@ -40,14 +40,18 @@ function main() {
     fs.writeSync(1, reverseLines(fs.readFileSync(arg)));
     return;
   }
-  // Grader mode: no argument; read the only /input/<id>.in file and write
-  // /output/<id>.out, synchronously so the answer is complete at exit.
-  const name = fs.readdirSync("/input").find((entry) => entry.endsWith(".in"));
+  // Grader mode: no argument; read the only <id>.in file in the input
+  // directory and write <id>.out in the output directory, synchronously
+  // so the answer is complete at exit. The sandbox mounts those at
+  // /input and /output; local grading names them by environment instead.
+  const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
+  const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+  const name = fs.readdirSync(inputDir).find((entry) => entry.endsWith(".in"));
   const id = name.slice(0, -3);
-  fs.mkdirSync("/output", { recursive: true });
+  fs.mkdirSync(outputDir, { recursive: true });
   fs.writeFileSync(
-    "/output/" + id + ".out",
-    reverseLines(fs.readFileSync("/input/" + name)),
+    outputDir + "/" + id + ".out",
+    reverseLines(fs.readFileSync(inputDir + "/" + name)),
   );
 }
 
